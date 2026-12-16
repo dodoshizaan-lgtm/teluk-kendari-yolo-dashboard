@@ -121,6 +121,7 @@ def _render_user_video_tab() -> None:
                 "Metrik Log Per-Frame Video Input",
                 options=["Jumlah Deteksi", "Latensi (ms)", "Pasangan Oklusi"],
                 horizontal=True,
+                key="vid_user_metric",
             )
             st.plotly_chart(make_user_video_timeseries(df_log, v_metric), width="stretch", theme=None)
 
@@ -154,9 +155,10 @@ def _render_kendari_benchmark_tab() -> None:
                 "Metrik Time-Series",
                 options=["Total Latensi (ms)", "Kecepatan Sesaat (FPS)", "Jumlah Deteksi / Frame"],
                 index=0,
+                key="vid_pf_metric",
             )
         with p2:
-            pf_smooth = st.slider("Smoothing Moving Average (Frame)", 1, 150, 30, 5)
+            pf_smooth = st.slider("Smoothing Moving Average (Frame)", 1, 150, 30, 5, key="vid_pf_smooth")
         st.plotly_chart(make_per_frame_video_chart(df_pf, pf_metric, smooth_window=pf_smooth), width="stretch", theme=None)
 
     demo_path = get_demo_video_path()

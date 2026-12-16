@@ -119,15 +119,16 @@ def render() -> None:
 
         f1, f2, f3 = st.columns(3)
         with f1:
-            subset_choice = st.selectbox("Subset Uji", ["Subset Beroklusi", "Test Total", "Subset Renggang"], index=0)
+            subset_choice = st.selectbox("Subset Uji", ["Subset Beroklusi", "Test Total", "Subset Renggang"], index=0, key="rb_subset")
         with f2:
             metric_choice = st.selectbox(
                 "Metrik Evaluasi",
                 ["mAP@0.5 (conf=0.001)", "mAP@0.5:0.95 (conf=0.001)", "F1-Score (conf=0.25)", "Precision (conf=0.25)", "Recall (conf=0.25)"],
                 index=0,
+                key="rb_metric",
             )
         with f3:
-            iou_ref = st.selectbox("IoU Referensi YOLO11n", ["0.6", "0.45", "0.3", "0.7"], index=0)
+            iou_ref = st.selectbox("IoU Referensi YOLO11n", ["0.6", "0.45", "0.3", "0.7"], index=0, key="rb_iou_ref")
 
         g1, g2 = st.columns(2, gap="large")
         with g1:

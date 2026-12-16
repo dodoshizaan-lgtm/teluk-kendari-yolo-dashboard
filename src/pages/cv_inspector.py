@@ -37,10 +37,10 @@ def _render_iou_inspector_tab() -> None:
             has_live_pair = True
             mode_opts.insert(0, f"Ambil dari Gambar Uji Terakhir ({last_det['image_name']})")
 
-    choice = st.radio("Sumber Pasangan Bounding Box", options=mode_opts, horizontal=False)
+    choice = st.radio("Sumber Pasangan Bounding Box", options=mode_opts, horizontal=False, key="insp_box_source")
 
     if has_live_pair and choice.startswith("Ambil dari Gambar"):
-        mdl_choice = st.radio("Pilih Detektor dari Gambar Terakhir", ["YOLOv10n (NMS-Free)", "YOLO11n (NMS)"], horizontal=True)
+        mdl_choice = st.radio("Pilih Detektor dari Gambar Terakhir", ["YOLOv10n (NMS-Free)", "YOLO11n (NMS)"], horizontal=True, key="insp_mdl_choice")
         dets = last_det["v10"] if mdl_choice.startswith("YOLOv10n") else last_det["y11"]
         if len(dets) < 2:
             dets = last_det["v10"] if len(last_det["v10"]) >= 2 else last_det["y11"]

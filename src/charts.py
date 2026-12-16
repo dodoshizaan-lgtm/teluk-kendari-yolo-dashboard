@@ -84,11 +84,8 @@ def make_teluk_kendari_map() -> go.Figure:
             go.Scattermap(
                 lat=[row["lat"]],
                 lon=[row["lon"]],
-                mode="markers+text",
+                mode="markers",
                 marker=dict(size=row["ukuran"], color=row["warna"]),
-                text=[row["nama"].split(" (")[0]],
-                textposition="top center",
-                textfont=dict(size=11, color="#0B253A"),
                 name=row["kategori"],
                 customdata=[[row["nama"], row["detail"]]],
                 hovertemplate=(
@@ -106,7 +103,7 @@ def make_teluk_kendari_map() -> go.Figure:
         margin=dict(l=8, r=8, t=42, b=8),
         title=dict(text="Peta Zona Pemantauan Lalu Lintas Kapal — Perairan Teluk Kendari", x=0.01, font=dict(size=13)),
         map=dict(
-            style="open-street-map",
+            style="carto-positron",
             center=dict(lat=-3.9722, lon=122.5520),
             zoom=12.6,
         ),

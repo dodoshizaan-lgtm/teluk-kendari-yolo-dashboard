@@ -36,24 +36,40 @@ def _save_temp_weight(uploaded_file, prefix: str) -> str:
     return str(dst)
 
 
+_SAMPLE_OPTIONS = [
+    ("Pelabuhan 1", "teluk_kendari_pelabuhan_1.jpg"),
+    ("Pelabuhan 2", "teluk_kendari_pelabuhan_2.jpg"),
+    ("Pelabuhan 3", "teluk_kendari_pelabuhan_3.jpg"),
+    ("Teluk 1", "teluk_kendari_sample_1.jpg"),
+    ("Teluk 2", "teluk_kendari_sample_2.jpg"),
+    ("Teluk 3", "teluk_kendari_sample_3.jpg"),
+]
+
+
 def _render_single_image_tab(y11_path: str, v10_path: str) -> None:
     sample_paths = sorted(
         get_sample_paths(),
         key=lambda p: (0 if "pelabuhan" in p.name else 1, p.name),
     )
     sample_map = {p.name: p for p in sample_paths}
+    label_to_file = {lbl: fn for lbl, fn in _SAMPLE_OPTIONS if fn in sample_map}
+    for fn in sample_map:
+        if fn not in label_to_file.values():
+            label_to_file[fn] = fn
+    sample_labels = list(label_to_file.keys())
 
     selected_pil: Image.Image | None = None
     selected_name = "input.jpg"
 
     with st.container(border=True):
-        c_src, c_ctrl = st.columns([1.0, 1.55], gap="large")
+        c_src, c_ctrl = st.columns([1.05, 1.50], gap="large")
         with c_src:
             src_mode = st.radio(
                 "Sumber Citra Uji",
                 options=["Unggah Gambar", "Sampel Teluk Kendari", "Kamera"],
                 index=1 if sample_paths else 0,
                 horizontal=True,
+                key="wb_src_mode",
             )
             if src_mode == "Unggah Gambar":
                 up_file = st.file_uploader(
@@ -69,14 +85,22 @@ def _render_single_image_tab(y11_path: str, v10_path: str) -> None:
                         st.error(f"Gagal membaca gambar unggahan: {exc}")
                         return
             elif src_mode == "Sampel Teluk Kendari" and sample_paths:
-                choice_name = st.selectbox(
+                default_lbl = st.session_state.get("active_sample_label", sample_labels[0])
+                if default_lbl not in label_to_file:
+                    default_lbl = sample_labels[0]
+                choice_lbl = st.radio(
                     "Pilih Citra Sampel Lapangan",
-                    options=list(sample_map.keys()),
-                    key="single_sample_select",
+                    options=sample_labels,
+                    index=sample_labels.index(default_lbl),
+                    horizontal=True,
+                    key="single_sample_radio",
                 )
-                choice_path = sample_map.get(choice_name, sample_paths[0])
+                st.session_state["active_sample_label"] = choice_lbl
+                choice_name = label_to_file[choice_lbl]
+                choice_path = sample_map[choice_name]
                 selected_pil = Image.open(choice_path).convert("RGB")
                 selected_name = choice_path.name
+                st.caption(f"Sampel aktif: `{selected_name}`")
             else:
                 cam_file = st.camera_input("Ambil Foto Langsung", key="single_cam_input")
                 if cam_file is not None:
@@ -100,11 +124,16 @@ def _render_single_image_tab(y11_path: str, v10_path: str) -> None:
 
             o1, o2, o3 = st.columns([1.2, 0.9, 0.9])
             with o1:
-                grid_mode = st.selectbox("Overlay Grid YOLO", options=["Nonaktif", "Grid P5 (20×20)", "Grid P4 (40×40)"], index=0)
+                grid_mode = st.selectbox(
+                    "Overlay Grid YOLO",
+                    options=["Nonaktif", "Grid P5 (20×20)", "Grid P4 (40×40)"],
+                    index=0,
+                    key="wb_grid_mode",
+                )
             with o2:
-                show_occ_box = st.checkbox("Sorot Oklusi", value=True)
+                show_occ_box = st.checkbox("Sorot Oklusi", value=True, key="wb_show_occ")
             with o3:
-                hide_lbl = st.checkbox("Sembunyikan Label", value=False)
+                hide_lbl = st.checkbox("Sembunyikan Label", value=False, key="wb_hide_lbl")
 
     if selected_pil is None:
         st.info("Unggah gambar atau pilih sampel Teluk Kendari untuk memulai deteksi komparatif.")
@@ -119,10 +148,11 @@ def _render_single_image_tab(y11_path: str, v10_path: str) -> None:
     model_v10 = load_yolo_model(v10_path)
 
     if st.session_state.get("single_cache_key") != cache_key:
-        res11 = run_detector(model_y11, img_bgr, conf=conf_thr, iou=iou_thr, imgsz=imgsz)
-        res10 = run_detector(model_v10, img_bgr, conf=conf_thr, iou=None, imgsz=imgsz)
-        occ11 = analyze_occlusions(res11["detections"], iomin_thr=iomin_thr)
-        occ10 = analyze_occlusions(res10["detections"], iomin_thr=iomin_thr)
+        with st.spinner(f"Mendeteksi kapal pada {selected_name}..."):
+            res11 = run_detector(model_y11, img_bgr, conf=conf_thr, iou=iou_thr, imgsz=imgsz)
+            res10 = run_detector(model_v10, img_bgr, conf=conf_thr, iou=None, imgsz=imgsz)
+            occ11 = analyze_occlusions(res11["detections"], iomin_thr=iomin_thr)
+            occ10 = analyze_occlusions(res10["detections"], iomin_thr=iomin_thr)
         st.session_state["single_cache_key"] = cache_key
         st.session_state["single_cache_val"] = (res11, res10, occ11, occ10)
     else:
@@ -271,7 +301,13 @@ def _render_single_image_tab(y11_path: str, v10_path: str) -> None:
             f"Ekstraksi kandidat mentah langsung dari forward-pass YOLO11n sebelum NMS (conf >= {conf_thr:.2f}), "
             f"lalu dibandingkan terhadap Greedy NMS (IoU={iou_thr:.2f}) dan keluaran end-to-end YOLOv10n."
         )
-        nms_diag = extract_before_after_nms_live(model_y11, img_rgb, conf=conf_thr, iou_thr=iou_thr, imgsz=imgsz)
+        nms_cache_key = (img_hash, y11_path, conf_thr, iou_thr, imgsz)
+        if st.session_state.get("nms_diag_key") != nms_cache_key:
+            nms_diag = extract_before_after_nms_live(model_y11, img_rgb, conf=conf_thr, iou_thr=iou_thr, imgsz=imgsz)
+            st.session_state["nms_diag_key"] = nms_cache_key
+            st.session_state["nms_diag_val"] = nms_diag
+        else:
+            nms_diag = st.session_state["nms_diag_val"]
         before_vis = draw_clean_detections(img_rgb, nms_diag["raw_detections"], override_color=OCCLUSION_COLOR_RGB, hide_labels=True)
         after_vis = draw_clean_detections(img_rgb, nms_diag["kept_detections"], hide_labels=False)
 
