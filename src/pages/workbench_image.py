@@ -36,27 +36,12 @@ def _save_temp_weight(uploaded_file, prefix: str) -> str:
     return str(dst)
 
 
-_SAMPLE_OPTIONS = [
-    ("Pelabuhan 1", "teluk_kendari_pelabuhan_1.jpg"),
-    ("Pelabuhan 2", "teluk_kendari_pelabuhan_2.jpg"),
-    ("Pelabuhan 3", "teluk_kendari_pelabuhan_3.jpg"),
-    ("Teluk 1", "teluk_kendari_sample_1.jpg"),
-    ("Teluk 2", "teluk_kendari_sample_2.jpg"),
-    ("Teluk 3", "teluk_kendari_sample_3.jpg"),
-]
-
-
 def _render_single_image_tab(y11_path: str, v10_path: str) -> None:
     sample_paths = sorted(
         get_sample_paths(),
         key=lambda p: (0 if "pelabuhan" in p.name else 1, p.name),
     )
     sample_map = {p.name: p for p in sample_paths}
-    label_to_file = {lbl: fn for lbl, fn in _SAMPLE_OPTIONS if fn in sample_map}
-    for fn in sample_map:
-        if fn not in label_to_file.values():
-            label_to_file[fn] = fn
-    sample_labels = list(label_to_file.keys())
 
     selected_pil: Image.Image | None = None
     selected_name = "input.jpg"
@@ -85,22 +70,14 @@ def _render_single_image_tab(y11_path: str, v10_path: str) -> None:
                         st.error(f"Gagal membaca gambar unggahan: {exc}")
                         return
             elif src_mode == "Sampel Teluk Kendari" and sample_paths:
-                default_lbl = st.session_state.get("active_sample_label", sample_labels[0])
-                if default_lbl not in label_to_file:
-                    default_lbl = sample_labels[0]
-                choice_lbl = st.radio(
+                choice_name = st.selectbox(
                     "Pilih Citra Sampel Lapangan",
-                    options=sample_labels,
-                    index=sample_labels.index(default_lbl),
-                    horizontal=True,
-                    key="single_sample_radio",
+                    options=list(sample_map.keys()),
+                    key="single_sample_select",
                 )
-                st.session_state["active_sample_label"] = choice_lbl
-                choice_name = label_to_file[choice_lbl]
-                choice_path = sample_map[choice_name]
+                choice_path = sample_map.get(choice_name, sample_paths[0])
                 selected_pil = Image.open(choice_path).convert("RGB")
                 selected_name = choice_path.name
-                st.caption(f"Sampel aktif: `{selected_name}`")
             else:
                 cam_file = st.camera_input("Ambil Foto Langsung", key="single_cam_input")
                 if cam_file is not None:
