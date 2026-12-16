@@ -1,0 +1,6 @@
+Split,Label Tampilan,Jumlah Gambar,perahu_kecil,kapal_besar,Total Kapal,Rata-rata/Gambar,Background Kosong
+train,Train (Latih),349,1436,1857,3293,9.44,1
+valid,Validasi,88,419,490,909,10.33,1
+test,Test Total,52,132,199,331,6.37,0
+test_renggang,Subset Renggang,19,39,52,91,4.79,0
+test_beroklusi,Subset Beroklusi,33,93,147,240,7.27,0

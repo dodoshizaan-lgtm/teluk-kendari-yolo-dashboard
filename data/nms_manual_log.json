@@ -1,0 +1,56 @@
+{
+  "total_kandidat_mentah": 27,
+  "conf_threshold": 0.25,
+  "iou_threshold": 0.45,
+  "total_tersisa": 6,
+  "iterasi": [
+    {
+      "Iterasi": 1,
+      "Kandidat Dipilih": "#11",
+      "Kelas": "kapal_besar",
+      "Confidence": 0.666,
+      "Kotak Dibuang": 9,
+      "IoU Maks Dibuang": 0.99
+    },
+    {
+      "Iterasi": 2,
+      "Kandidat Dipilih": "#9",
+      "Kelas": "kapal_besar",
+      "Confidence": 0.464,
+      "Kotak Dibuang": 6,
+      "IoU Maks Dibuang": 0.91
+    },
+    {
+      "Iterasi": 3,
+      "Kandidat Dipilih": "#26",
+      "Kelas": "kapal_besar",
+      "Confidence": 0.364,
+      "Kotak Dibuang": 1,
+      "IoU Maks Dibuang": 0.916
+    },
+    {
+      "Iterasi": 4,
+      "Kandidat Dipilih": "#3",
+      "Kelas": "kapal_besar",
+      "Confidence": 0.355,
+      "Kotak Dibuang": 3,
+      "IoU Maks Dibuang": 0.9
+    },
+    {
+      "Iterasi": 5,
+      "Kandidat Dipilih": "#25",
+      "Kelas": "kapal_besar",
+      "Confidence": 0.324,
+      "Kotak Dibuang": 0,
+      "IoU Maks Dibuang": 0.0
+    },
+    {
+      "Iterasi": 6,
+      "Kandidat Dipilih": "#18",
+      "Kelas": "perahu_kecil",
+      "Confidence": 0.302,
+      "Kotak Dibuang": 2,
+      "IoU Maks Dibuang": 0.898
+    }
+  ]
+}

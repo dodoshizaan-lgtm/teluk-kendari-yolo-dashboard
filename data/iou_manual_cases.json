@@ -1,0 +1,62 @@
+[
+  {
+    "id": "pasangan_1",
+    "judul": "Pasangan 1: Ground Truth vs Prediksi YOLO11n",
+    "deskripsi": "Mengukur akurasi lokalisasi kotak prediksi terhadap label Ground Truth pada kapal nelayan di tepi frame.",
+    "label_a": "Box A (Ground Truth)",
+    "label_b": "Box B (Prediksi YOLO11n)",
+    "box_a": [
+      1835.9,
+      355.7,
+      1919.4,
+      410.8
+    ],
+    "box_b": [
+      1843.3,
+      356.6,
+      1920.0,
+      409.7
+    ],
+    "luas_a": 4601.2,
+    "luas_b": 4068.9,
+    "irisan": [
+      1843.3,
+      356.6,
+      1919.4,
+      409.7
+    ],
+    "luas_irisan": 4037.1,
+    "luas_gabungan": 4633.0,
+    "iou": 0.8714
+  },
+  {
+    "id": "pasangan_2",
+    "judul": "Pasangan 2: Oklusi Antar 2 Kapal Ground Truth",
+    "deskripsi": "Dua kapal berhimpitan nyata pada gambar. Jika detektor berbasis NMS memakai ambang IoU < 0.36, salah satu kapal berisiko terhapus keliru oleh NMS.",
+    "label_a": "Box A (Kapal Belakang)",
+    "label_b": "Box B (Kapal Depan)",
+    "box_a": [
+      1167.3,
+      348.1,
+      1312.3,
+      407.4
+    ],
+    "box_b": [
+      1167.3,
+      385.5,
+      1308.4,
+      407.4
+    ],
+    "luas_a": 8591.9,
+    "luas_b": 3101.9,
+    "irisan": [
+      1167.3,
+      385.5,
+      1308.4,
+      407.4
+    ],
+    "luas_irisan": 3093.1,
+    "luas_gabungan": 8600.7,
+    "iou": 0.3596
+  }
+]

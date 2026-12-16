@@ -1,0 +1,3 @@
+Model,Paradigma,Fused Layers,Parameter (Fused),GFLOPs (Fused),Ukuran Bobot (MB),Total Epoch,Best Epoch (Fitness),Durasi Training (Jam),Fitness,Val Precision,Val Recall,Val mAP@0.5,Val mAP@0.5:0.95,Val AP50 perahu_kecil,Val AP50 kapal_besar,Val AP50-95 perahu_kecil,Val AP50-95 kapal_besar
+YOLO11n (NMS-Based),One-to-Many + NMS,101,2597294,6.4,5.5,108,88,0.08,0.4661,0.6465,0.6674,0.6727,0.4431,0.722,0.625,0.504,0.381
+YOLOv10n (NMS-Free),Dual Label Assignment (End-to-End),100,2280310,6.7,5.8,94,74,0.086,0.4597,0.646,0.666,0.6696,0.4364,0.72,0.618,0.502,0.372

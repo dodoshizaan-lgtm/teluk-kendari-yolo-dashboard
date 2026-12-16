@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+.DS_Store
+Thumbs.db
+.streamlit/secrets.toml
+*.log
+tmp/
+Ultralytics/
+.ipynb_checkpoints/
